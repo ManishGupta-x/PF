@@ -554,13 +554,6 @@ hr { border: 0; border-top: 1px dashed currentColor; margin: .45em 0; width: 100
   .case-demo { padding-top: 32px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
-  img { animation: none !important; }
-}
-
-
 /* Editorial image series — generated concepts complement the live SVG walkthroughs. */
 .project-art { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 48px); align-items: center; margin: clamp(36px, 5vw, 72px) var(--gut) 0; }
 .project-art-image { overflow: hidden; background: var(--bg); }

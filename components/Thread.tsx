@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { loadGsap, prefersReducedMotion, scrollStops, smoothPath, whenSigned, type Point } from '@/lib/motion';
+import { loadGsap, scrollStops, smoothPath, whenSigned, type Point } from '@/lib/motion';
 
 const NS = 'http://www.w3.org/2000/svg';
 const MOBILE = 760;
@@ -43,7 +43,6 @@ export default function Thread() {
     const main = document.getElementById('main');
     if (!main || !under.current || !over.current) return;
     const layers = [under.current, over.current];
-    const reduced = prefersReducedMotion();
     let revert = () => {};
     let cancelled = false;
     let introPlayed = false;
@@ -74,11 +73,6 @@ export default function Thread() {
       moveHead(end[0], end[1]);
       const hideAtEnd = 'nohead' in segs[segs.length - 1].el.dataset;
       if (hideAtEnd) head.style.display = 'none';
-
-      if (reduced) {
-        segs.forEach(s => s.el.classList.add('on'));
-        return;
-      }
 
       const { gsap, ScrollTrigger } = await loadGsap();
       if (cancelled) return;

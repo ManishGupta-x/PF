@@ -19,7 +19,7 @@ const STROKES = [
 ];
 
 // Server-rendered but display:none unless the head script in layout.tsx adds .js-intro, which it does
-// once per tab session and never under reduced motion. The drawing and the fade are CSS, so a failed
+// once per tab session. The drawing and the fade are CSS, so a failed
 // script can't leave the page covered; this only tells the page when to start and lets people skip.
 export default function Intro() {
   const root = useRef<HTMLDivElement>(null);

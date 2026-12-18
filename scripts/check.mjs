@@ -66,7 +66,9 @@ ok('tool usage links to its case study', /<h4>Astro<\/h4><p class="xp-used"><a h
   await q.context().close();
   const calm = await (await b.newContext({ reducedMotion: 'reduce' })).newPage();
   await calm.goto(BASE, { waitUntil: 'load' });
-  ok('reduced motion never shows it', (await calm.$eval('.intro', e => getComputedStyle(e).display)) === 'none');
+  ok('signature still animates with reduced motion enabled', await calm.$eval('.intro path', e =>
+    getComputedStyle(e).animationName === 'sign' && parseFloat(getComputedStyle(e).animationDuration) > 0.1 &&
+    getComputedStyle(e.closest('.intro')).display === 'grid'));
   await calm.context().close();
   const bare = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
   await bare.route('**/_next/static/chunks/**', r => r.abort());
@@ -289,7 +291,7 @@ ok('tool usage links to its case study', /<h4>Astro<\/h4><p class="xp-used"><a h
   await calm.route('**/_next/image**', () => {});
   await calm.goto(BASE, { waitUntil: 'domcontentloaded' });
   await calm.waitForTimeout(800);
-  ok('reduced motion keeps images still', (await calm.locator('img').first().evaluate(e => getComputedStyle(e).animationName)) === 'none');
+  ok('loading images still shimmer with reduced motion enabled', (await calm.locator('.about-portrait img').evaluate(e => getComputedStyle(e).animationName)) === 'shimmer');
   await calm.context().close();
   await p.context().close();
 }
@@ -393,24 +395,23 @@ for (const width of [320, 390, 760]) {
   await p.context().close();
 }
 
-// Reduced motion
+// Device motion preferences do not disable portfolio animations.
 {
   const errs = [];
   const p = await (await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })).newPage();
   watch(p, errs);
-  const gsapRequests = [];
-  p.on('request', r => { if (/gsap/i.test(r.url())) gsapRequests.push(r.url()); });
   await p.goto(BASE, { waitUntil: 'load' });
-  await p.waitForTimeout(1500);
-  ok('reduced: hero visible immediately', (await p.$eval('[data-hero-line]', e => getComputedStyle(e).opacity)) === '1');
-  ok('reduced: complete static thread', await p.$$eval('.thread path', e => e.length > 25 && e.every(x => getComputedStyle(x).strokeDasharray === 'none')));
-  ok('reduced: nodes all reached', await p.$$eval('.node-dot', e => e.every(x => x.classList.contains('on'))));
-  ok('reduced: no replay controls or dragging', (await p.$$('.demo-btn')).length === 0 && (await p.$$('.loop-handle')).length === 0);
-  const pawn = await p.$eval('.piece-bpd', e => e.getAttribute('transform'));
-  ok('reduced: board shows the final position', pawn === 'translate(300 300)', pawn);
-  const index = await p.$eval('.tunnel', e => ({ sticky: getComputedStyle(e.querySelector('.tunnel-stage')).position, svg: getComputedStyle(e.querySelector('.tunnel-svg')).display, shown: [...e.querySelectorAll('[data-stop]')].every(s => getComputedStyle(s).opacity === '1'), height: e.offsetHeight }));
-  ok('reduced: the tunnel is a plain index of the work', index.sticky === 'static' && index.svg === 'none' && index.shown && index.height < 2400, JSON.stringify(index));
-  ok('reduced: nothing sits in z', await p.$$eval('[data-depth],[data-fly]', e => e.length > 0 && e.every(x => getComputedStyle(x).transform === 'none' && getComputedStyle(x).opacity === '1')));
+  await p.waitForSelector('html[data-motion-ready][data-signed]', { state: 'attached', timeout: 10000 });
+  await p.waitForFunction(() => getComputedStyle(document.querySelector('[data-hero-line]')).opacity === '1');
+  ok('reduced: signature hands off to the animated hero', await p.$eval('html', e => e.classList.contains('js-motion')));
+  ok('reduced: thread draws as the page scrolls', await p.$$eval('.thread path', paths =>
+    paths.length > 25 && paths.some(x => parseFloat(getComputedStyle(x).strokeDashoffset) > 1)));
+  ok('reduced: demo and contact controls are active', (await p.$$('.demo-btn')).length > 0 && (await p.$$('.loop-handle')).length > 0);
+  ok('reduced: depth tunnel is active', await p.$eval('.tunnel-stage', el => getComputedStyle(el).position === 'sticky'));
+  ok('reduced: depth transforms are active', await p.$$eval('[data-depth],[data-fly]', els => els.some(el => getComputedStyle(el).transform !== 'none')));
+  await p.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await p.waitForFunction(() => [...document.querySelectorAll('.node-dot')].some(el => el.classList.contains('on')));
+  ok('reduced: the thread reaches the project nodes', await p.$$eval('.node-dot', els => els.length > 0 && els.every(el => el.classList.contains('on'))));
   ok('reduced: console clean', errs.length === 0, errs.join(' | '));
   await p.context().close();
 }

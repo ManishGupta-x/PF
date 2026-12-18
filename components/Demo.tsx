@@ -27,7 +27,7 @@ type Props = {
 };
 
 // One readable, finite sequence. The markup is the final state; the timeline only hides and
-// replays parts of it, so reduced motion and failed scripts still show the complete story.
+// replays parts of it, so the complete story remains visible if scripts fail.
 export default function Demo({ label, finalStep, build, className = '', note = 'Illustrated workflow · Sample data', children }: Props) {
   const root = useRef<HTMLElement>(null);
   const timeline = useRef<gsap.core.Timeline | null>(null);

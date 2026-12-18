@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { loadGsap, prefersReducedMotion, smoothPath, type Point } from '@/lib/motion';
+import { loadGsap, smoothPath, type Point } from '@/lib/motion';
 
 const LOOP: Point[] = [
   [260, 0], [270, 60], [230, 120], [120, 130], [50, 210], [90, 320], [210, 340], [320, 270], [330, 160],
@@ -44,7 +44,6 @@ export default function ContactLoop() {
 
   useEffect(() => {
     draw(0);
-    if (prefersReducedMotion()) return;
     let revert = () => {};
     let cancelled = false;
     loadGsap().then(({ gsap }) => {

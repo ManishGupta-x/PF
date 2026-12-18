@@ -50,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Hides the hero lines only until GSAP takes over; removed after 3s if it never does. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){var d=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('js-motion');try{if(!sessionStorage.getItem('signed')){sessionStorage.setItem('signed','1');d.classList.add('js-intro')}}catch(e){}setTimeout(function(){if(!('motionReady' in d.dataset))d.classList.remove('js-motion')},3000)})()`,
+            __html: `(function(){var d=document.documentElement;d.classList.add('js-motion');try{if(!sessionStorage.getItem('signed')){sessionStorage.setItem('signed','1');d.classList.add('js-intro')}}catch(e){}setTimeout(function(){if(!('motionReady' in d.dataset))d.classList.remove('js-motion')},3000)})()`,
           }}
         />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />

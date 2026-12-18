@@ -1,8 +1,6 @@
 'use client';
 import { useEffect, type DependencyList } from 'react';
 
-export const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 export async function loadGsap() {
   const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
   gsap.registerPlugin(ScrollTrigger);
@@ -19,11 +17,9 @@ export const whenSigned = () =>
 
 type Gsap = Awaited<ReturnType<typeof loadGsap>>;
 
-// GSAP loads lazily, so server-rendered markup is the complete final state: under
-// reduced motion, or if the import fails, setup never runs and nothing is hidden.
+// Server-render the complete state so the page remains readable if GSAP fails to load.
 export function useGsap(setup: (g: Gsap) => void, deps: DependencyList = []) {
   useEffect(() => {
-    if (prefersReducedMotion()) return;
     let revert = () => {};
     let cancelled = false;
     loadGsap()
